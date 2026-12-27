@@ -598,7 +598,7 @@ export default class AdventCalendar extends H5P.EventDispatcher {
         this.resize();
 
         this.overlay.setContent(this.instances[day].wrapper);
-        this.overlay.show();
+        this.overlay.show(params.door.getContentLabel());
         this.instances[day].instance.trigger('resize');
 
         // Passing autoplay alone doesn't suffice

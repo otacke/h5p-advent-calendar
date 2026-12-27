@@ -34,9 +34,6 @@ export default class Overlay {
     this.overlay.classList.add(`${this.params.styleBase}-outer-wrapper`);
     this.overlay.classList.add('h5p-advent-calendar-invisible');
     this.overlay.setAttribute('role', 'dialog');
-    if (this.params.a11y.title) {
-      this.overlay.setAttribute('aria-label', this.params.a11y.title);
-    }
     this.overlay.setAttribute('aria-modal', 'true');
 
     this.content = document.createElement('div');
@@ -64,6 +61,26 @@ export default class Overlay {
     document.addEventListener('keydown', (event) => {
       if (this.isVisible && (event.key === 'Escape' || event.key === 'Esc')) {
         this.callbacks.onClose();
+      }
+    });
+
+    this.overlay.addEventListener('keydown', (event) => {
+      const modified = event.ctrlKey || event.altKey || event.metaKey;
+      if (!this.isVisible || event.key !== 'Tab' || event.defaultPrevented || modified) {
+        return;
+      }
+
+      // At the end of the page, Tab can move to the browser without a document focus event.
+      this.updateFocusableElements();
+      const first = this.focusableElements[0];
+      const last = this.focusableElements.at(-1);
+      if (!event.shiftKey && event.target === last) {
+        event.preventDefault();
+        first.focus();
+      }
+      else if (event.shiftKey && event.target === first && !first.matches('audio, video, iframe')) {
+        event.preventDefault();
+        last.focus();
       }
     });
 
@@ -163,15 +180,28 @@ export default class Overlay {
   updateFocusableElements() {
     this.focusableElements = []
       .slice.call(this.overlay.querySelectorAll(
-        'video, audio, button, [href], input, select, textarea, iframe, [tabindex]:not([tabindex="-1"])',
+        'video[controls], audio[controls], button, [href], input, select, textarea, iframe, [tabindex]',
       ))
-      .filter((element) => element.getAttribute('disabled') !== 'true' && element.getAttribute('disabled') !== true);
+      .filter((element) =>
+        !element.matches(':disabled, [tabindex="-1"]') &&
+        !element.closest('[inert]') &&
+        element.getClientRects().length > 0 &&
+        getComputedStyle(element).visibility === 'visible',
+      );
   }
 
   /**
    * Show overlay.
+   * @param {string} [title] Accessible name for the current content.
    */
-  show() {
+  show(title = this.params.a11y.title) {
+    if (title) {
+      this.overlay.setAttribute('aria-label', title);
+    }
+    else {
+      this.overlay.removeAttribute('aria-label');
+    }
+
     if (!this.blockerAppended) {
       this.container = document.body.querySelector('.h5p-container');
       this.container.appendChild(this.blocker);
@@ -200,11 +230,10 @@ export default class Overlay {
         }, { once: true });
       }
 
+      this.isVisible = true;
       if (this.focusableElements.length > 0) {
         this.focusableElements[0].focus();
       }
-
-      this.isVisible = true;
     }, 0);
   }
 

@@ -119,10 +119,7 @@ export default class AdventCalendarDoor {
 
     // PreviewImage
     this.previewImage = document.createElement('button');
-    this.previewImage.setAttribute(
-      'aria-label',
-      this.params.a11y.content.replace('@door', `${this.params.a11y.door} ${this.params.day}.`),
-    );
+    this.previewImage.setAttribute('aria-label', this.getContentLabel());
     this.previewImage.setAttribute('tabIndex', -1);
     this.previewImage.classList.add('h5p-advent-calendar-preview-image');
     this.previewImage.classList.add(`h5p-advent-calendar-${params.content.type}-symbol`);
@@ -253,6 +250,14 @@ export default class AdventCalendarDoor {
     if (this.toLoad.length === 0) {
       this.callbacks.onLoaded();
     }
+  }
+
+  /**
+   * Get the localized name shared by the preview and its dialog.
+   * @returns {string} Content label.
+   */
+  getContentLabel() {
+    return this.params.a11y.content.replace('@door', `${this.params.a11y.door} ${this.params.day}.`);
   }
 
   /**
