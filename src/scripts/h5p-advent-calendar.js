@@ -588,11 +588,14 @@ export default class AdventCalendar extends H5P.EventDispatcher {
     this.popupWaiting = setTimeout(() => {
       // Special case: Links should open directly
       if (params.content.type === 'link') {
-        const url = this.instances[day].wrapper
+        const href = this.instances[day].wrapper
           .querySelector('.h5p-link a')
           .getAttribute('href');
 
-        window.open(url, '_blank');
+        const url = Util.sanitizeURL(href);
+        if (url) {
+          window.open(url, '_blank');
+        }
       }
       else {
         this.resize();

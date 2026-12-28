@@ -34,6 +34,26 @@ class Util {
   }
 
   /**
+   * Sanitize URL. Expects a plain string, i.e. HTML entities must be decoded already.
+   * @param {string} input Input to sanitize.
+   * @param {string[]} [allowedProtocols] Allowed protocols including the colon.
+   * @returns {string|null} Normalized safe URL or null if invalid/not allowed.
+   */
+  static sanitizeURL(input, allowedProtocols = ['https:', 'http:']) {
+    if (typeof input !== 'string' || input.trim() === '') {
+      return null;
+    }
+
+    try {
+      const url = new URL(input.trim(), document.baseURI);
+      return allowedProtocols.includes(url.protocol) ? url.href : null;
+    }
+    catch {
+      return null;
+    }
+  }
+
+  /**
    * Shuffle array in place.
    * @param {object[]} array Array.
    */
