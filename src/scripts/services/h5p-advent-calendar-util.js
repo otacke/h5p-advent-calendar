@@ -24,16 +24,6 @@ class Util {
   }
 
   /**
-   * Retrieve true string from HTML encoded string.
-   * @param {string} input Input string.
-   * @returns {string} Output string.
-   */
-  static htmlDecode(input) {
-    var dparser = new DOMParser().parseFromString(input, 'text/html');
-    return dparser.documentElement.textContent;
-  }
-
-  /**
    * Sanitize URL. Expects a plain string, i.e. HTML entities must be decoded already.
    * @param {string} input Input to sanitize.
    * @param {string[]} [allowedProtocols] Allowed protocols including the colon.
@@ -100,6 +90,30 @@ class Util {
       // No matching semantics found within known properties and list structures
       return null;
     }
+  }
+
+  /**
+   * Decode HTML entities and strip HTML tags until none are left, so the result is safe as text and as HTML.
+   * @param {string} input Text, may contain HTML and HTML entities.
+   * @returns {string} Plain text.
+   */
+  static toPlainText(input) {
+    if (typeof input !== 'string') {
+      return '';
+    }
+
+    // Template content is inert, so no scripts or event handlers will run while parsing
+    const template = document.createElement('template');
+
+    let text = input;
+    let previousText;
+    do {
+      previousText = text;
+      template.innerHTML = previousText;
+      text = template.content.textContent;
+    } while (text !== previousText);
+
+    return text;
   }
 }
 

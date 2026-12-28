@@ -82,10 +82,10 @@ export default class AdventCalendar extends H5P.EventDispatcher {
 
     // Decode HTML
     for (let key in this.params.l10n) {
-      this.params.l10n[key] = Util.htmlDecode(this.params.l10n[key]);
+      this.params.l10n[key] = Util.toPlainText(this.params.l10n[key]);
     }
     for (let key in this.params.a11y) {
-      this.params.a11y[key] = Util.htmlDecode(this.params.a11y[key]);
+      this.params.a11y[key] = Util.toPlainText(this.params.a11y[key]);
     }
 
     // Sanitize doors if user set less than 24
